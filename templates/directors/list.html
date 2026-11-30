@@ -1,0 +1,103 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="section">
+    <div class="container">
+        <div class="level">
+            <div class="level-left">
+                <div>
+                    <h1 class="title">
+                        <span class="icon has-text-info mr-2"><i class="fas fa-user-tie"></i></span>
+                        Directores ({{ directors|length }})
+                    </h1>
+                    <p class="subtitle is-6">Directorio histórico con filtro por estado y búsqueda por nombre.</p>
+                </div>
+            </div>
+            <div class="level-right">
+                <a href="/web/directors/new" class="button is-info">
+                    <span class="icon"><i class="fas fa-plus"></i></span>
+                    <span>Nuevo Director</span>
+                </a>
+            </div>
+        </div>
+
+        <div class="box mb-5">
+            <div class="columns is-vcentered">
+                <div class="column is-6">
+                    <div class="buttons has-addons mb-0">
+                        <a href="/web/directors?status=all" class="button {% if current_status == 'all' %}is-info is-selected{% endif %}">Todos</a>
+                        <a href="/web/directors?status=active" class="button {% if current_status == 'active' %}is-success is-selected{% endif %}">Activos</a>
+                        <a href="/web/directors?status=inactive" class="button {% if current_status == 'inactive' %}is-dark is-selected{% endif %}">Inactivos</a>
+                    </div>
+                </div>
+                <div class="column is-6">
+                    <form method="get" action="/web/directors">
+                        <input type="hidden" name="status" value="{{ current_status }}">
+                        <div class="field has-addons">
+                            <div class="control is-expanded has-icons-left">
+                                <input class="input" type="text" name="q" placeholder="Buscar director por nombre..." value="{{ q or '' }}">
+                                <span class="icon is-small is-left"><i class="fas fa-search"></i></span>
+                            </div>
+                            <div class="control">
+                                <button type="submit" class="button is-info">Buscar</button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        {% if directors %}
+        <div class="columns is-multiline">
+            {% for director in directors %}
+            <div class="column is-3">
+                <div class="card movie-card">
+                    <div class="card-image">
+                        {% if director.image_url %}
+                        <figure class="image">
+                            <img src="{{ director.image_url }}" alt="{{ director.name }}" class="poster-img">
+                        </figure>
+                        {% else %}
+                        <div class="poster-placeholder">
+                            <span class="icon is-large">
+                                <i class="fas fa-user-tie fa-3x"></i>
+                            </span>
+                        </div>
+                        {% endif %}
+                    </div>
+                    <div class="card-content">
+                        <p class="title is-5 mb-2">{{ director.name }}</p>
+                        <p class="is-size-6 mb-2">
+                            <span class="icon is-small has-text-info mr-1"><i class="fas fa-globe"></i></span>
+                            {{ director.nationality }}
+                        </p>
+                        {% if director.is_active %}
+                        <span class="tag is-success is-light">Activo</span>
+                        {% else %}
+                        <span class="tag is-dark is-light">Inactivo</span>
+                        {% endif %}
+                    </div>
+                    <footer class="card-footer">
+                        {% if director.is_active %}
+                        <form method="post" action="/web/directors/{{ director.id }}/deactivate" class="card-footer-item p-0">
+                            <button type="submit" class="button is-ghost has-text-danger is-fullwidth">
+                                <span class="icon is-small mr-1"><i class="fas fa-user-slash"></i></span>
+                                Desactivar
+                            </button>
+                        </form>
+                        {% else %}
+                        <span class="card-footer-item has-text-grey is-size-7">Histórico</span>
+                        {% endif %}
+                    </footer>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="notification is-info is-light">
+            No se encontraron directores con los filtros actuales.
+        </div>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}
