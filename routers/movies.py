@@ -1,4 +1,5 @@
-from fastapi import APIRouter, HTTPException, status
+from fastapi import APIRouter, HTTPException, UploadFile, status
+from data.image_storage import save_image
 from models.movie import MovieBase, Movie, MovieUpdate
 from data.db.operations.movie_db import (
     create_movie_db,
@@ -58,3 +59,8 @@ async def delete_movie(id: int):
     if not deleted:
         raise HTTPException(status_code=404, detail=f"Movie {id} not found")
     return deleted
+
+
+@router.post("/image", status_code=status.HTTP_201_CREATED)
+async def upload_movie_image(image: UploadFile):
+    return {"image_url": save_image(image, "movies")}

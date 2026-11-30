@@ -8,6 +8,7 @@ class MovieBase(SQLModel):
     year: int = Field(gt=1888, le=2026)
     watched: bool = False
     genre_id: int = Field(foreign_key="genre.id")
+    image_url: Optional[str] = None
 
 
 class Movie(MovieBase, table=True):
@@ -20,3 +21,4 @@ class MovieUpdate(SQLModel):
     year: Optional[int] = Field(default=None, gt=1888, le=2026)
     watched: Optional[bool] = None
     genre_id: Optional[int] = None
+    image_url: Optional[str] = None

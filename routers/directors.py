@@ -1,4 +1,5 @@
-from fastapi import APIRouter, HTTPException, status
+from fastapi import APIRouter, HTTPException, UploadFile, status
+from data.image_storage import save_image
 from models.director import DirectorBase, Director, DirectorUpdate
 from data.db.operations.director_db import (
     create_director_db,
@@ -70,3 +71,8 @@ async def deactivate_director(id: int):
     if not deactivated:
         raise HTTPException(status_code=404, detail=f"Director {id} not found")
     return deactivated
+
+
+@router.post("/image", status_code=status.HTTP_201_CREATED)
+async def upload_director_image(image: UploadFile):
+    return {"image_url": save_image(image, "directors")}

@@ -1,0 +1,61 @@
+import os
+import uuid
+from pathlib import Path
+from typing import Optional
+from dotenv import load_dotenv
+from fastapi import HTTPException, UploadFile
+
+load_dotenv()
+
+STORAGE_BACKEND = os.getenv("STORAGE_BACKEND", "local")
+IMAGES_DIR = Path(os.getenv("IMAGES_DIR", "images"))
+IMAGES_URL = "/images"
+
+ALLOWED_TYPES = {
+    "image/jpeg": "jpeg",
+    "image/jpg": "jpg",
+    "image/png": "png",
+    "image/bmp": "bmp",
+    "image/webp": "webp",
+    "image/heic": "heic",
+}
+
+ALLOWED_FOLDERS = {"movies", "directors"}
+
+IMAGES_DIR.mkdir(parents=True, exist_ok=True)
+
+
+def _supabase():
+    from supabase import create_client
+
+    return create_client(os.environ["SUPABASE_URL"], os.environ["SUPABASE_SERVICE_KEY"])
+
+
+def save_image(file: Optional[UploadFile], folder: str) -> Optional[str]:
+    if not file or not file.filename:
+        return None
+    if folder not in ALLOWED_FOLDERS:
+        raise HTTPException(status_code=400, detail="Folder not allowed")
+
+    extension = ALLOWED_TYPES.get(file.content_type)
+    if not extension:
+        raise HTTPException(status_code=415, detail="Unsupported image format")
+
+    content = file.file.read()
+    if not content:
+        return None
+
+    file_name = f"{folder}_{uuid.uuid4().hex}.{extension}"
+
+    if STORAGE_BACKEND == "supabase":
+        bucket = os.environ["SUPABASE_BUCKET"]
+        path = f"{folder}/{file_name}"
+        client = _supabase()
+        client.storage.from_(bucket).upload(path, content, {"content_type": file.content_type})
+        return client.storage.from_(bucket).get_public_url(path)
+
+    folder_path = IMAGES_DIR / folder
+    folder_path.mkdir(parents=True, exist_ok=True)
+    (folder_path / file_name).write_bytes(content)
+
+    return f"{IMAGES_URL}/{folder}/{file_name}"
