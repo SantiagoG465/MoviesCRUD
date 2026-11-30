@@ -1,0 +1,49 @@
+<nav class="navbar is-dark" role="navigation" aria-label="main navigation">
+    <div class="container">
+        <div class="navbar-brand">
+            <a class="navbar-item has-text-weight-bold is-size-5" href="/">
+                <span class="icon mr-2 has-text-warning">
+                    <i class="fas fa-film"></i>
+                </span>
+                <span>{{ app_name }}</span>
+            </a>
+
+            <a role="button" class="navbar-burger" aria-label="menu" aria-expanded="false" data-target="mainNavbar">
+                <span aria-hidden="true"></span>
+                <span aria-hidden="true"></span>
+                <span aria-hidden="true"></span>
+                <span aria-hidden="true"></span>
+            </a>
+        </div>
+
+        <div id="mainNavbar" class="navbar-menu">
+            <div class="navbar-start">
+                <a class="navbar-item" href="/">
+                    <span class="icon"><i class="fas fa-home"></i></span>
+                    <span>Inicio</span>
+                </a>
+                <a class="navbar-item" href="/web/movies">
+                    <span class="icon"><i class="fas fa-clapperboard"></i></span>
+                    <span>Películas</span>
+                </a>
+                <a class="navbar-item" href="/web/directors">
+                    <span class="icon"><i class="fas fa-user-tie"></i></span>
+                    <span>Directores</span>
+                </a>
+                <a class="navbar-item" href="/web/genres">
+                    <span class="icon"><i class="fas fa-tags"></i></span>
+                    <span>Géneros</span>
+                </a>
+            </div>
+
+            <div class="navbar-end">
+                <div class="navbar-item">
+                    <a class="button is-warning is-small is-rounded" href="/docs">
+                        <span class="icon"><i class="fas fa-book"></i></span>
+                        <span>API Docs</span>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</nav>

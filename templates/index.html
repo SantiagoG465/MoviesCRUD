@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="hero is-dark is-medium">
+    <div class="hero-body">
+        <div class="container has-text-centered">
+            <p class="title is-1">
+                <span class="icon is-large has-text-warning mr-2">
+                    <i class="fas fa-film"></i>
+                </span>
+                {{ app_name }}
+            </p>
+            <p class="subtitle is-4 mt-3">
+                Administra tu catálogo de películas, directores y géneros con clasificación por edad y pósters.
+            </p>
+            <div class="buttons is-centered mt-5">
+                <a href="/web/movies" class="button is-warning is-medium">
+                    <span class="icon"><i class="fas fa-clapperboard"></i></span>
+                    <span>Ver Películas</span>
+                </a>
+                <a href="/docs" class="button is-light is-outlined is-medium">
+                    <span class="icon"><i class="fas fa-code"></i></span>
+                    <span>Explorar API</span>
+                </a>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="section">
+    <div class="container">
+        <div class="columns is-multiline">
+            <div class="column is-4">
+                <div class="box has-text-centered movie-card">
+                    <span class="icon is-large has-text-link mb-3">
+                        <i class="fas fa-clapperboard fa-2x"></i>
+                    </span>
+                    <p class="heading">Películas</p>
+                    <p class="title is-2">{{ movies_count }}</p>
+                    <a href="/web/movies" class="button is-link is-light is-fullwidth mt-3">Gestionar</a>
+                </div>
+            </div>
+
+            <div class="column is-4">
+                <div class="box has-text-centered movie-card">
+                    <span class="icon is-large has-text-info mb-3">
+                        <i class="fas fa-user-tie fa-2x"></i>
+                    </span>
+                    <p class="heading">Directores Activos</p>
+                    <p class="title is-2">{{ directors_count }}</p>
+                    <a href="/web/directors" class="button is-info is-light is-fullwidth mt-3">Gestionar</a>
+                </div>
+            </div>
+
+            <div class="column is-4">
+                <div class="box has-text-centered movie-card">
+                    <span class="icon is-large has-text-success mb-3">
+                        <i class="fas fa-tags fa-2x"></i>
+                    </span>
+                    <p class="heading">Géneros</p>
+                    <p class="title is-2">{{ genres_count }}</p>
+                    <a href="/web/genres" class="button is-success is-light is-fullwidth mt-3">Gestionar</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
