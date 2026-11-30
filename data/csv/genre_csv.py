@@ -1,10 +1,11 @@
 import csv
 import os
 from typing import Optional
-from models import Genre, GenreBase, GenreUpdate
+from models.genre import Genre, GenreBase, GenreUpdate
 
-GENRES_CSV = os.path.join(os.path.dirname(__file__), "data", "genres.csv")
-MOVIES_CSV = os.path.join(os.path.dirname(__file__), "data", "movies.csv")
+DATA_DIR = os.path.dirname(os.path.dirname(__file__))
+GENRES_CSV = os.path.join(DATA_DIR, "genres.csv")
+MOVIES_CSV = os.path.join(DATA_DIR, "movies.csv")
 
 
 def _read_genres() -> list[Genre]:

@@ -1,9 +1,10 @@
 import csv
 import os
 from typing import Optional
-from models import Director, DirectorBase, DirectorUpdate
+from models.director import Director, DirectorBase, DirectorUpdate
 
-DIRECTORS_CSV = os.path.join(os.path.dirname(__file__), "data", "directors.csv")
+DATA_DIR = os.path.dirname(os.path.dirname(__file__))
+DIRECTORS_CSV = os.path.join(DATA_DIR, "directors.csv")
 
 
 def _parse_bool(val: str | bool) -> bool:

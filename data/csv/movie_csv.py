@@ -1,11 +1,12 @@
 import csv
 import os
 from typing import Optional
-from models import Movie, MovieBase, MovieUpdate
-from operations_genre_csv import find_one_genre_csv
-from operations_director_csv import find_one_director_csv
+from models.movie import Movie, MovieBase, MovieUpdate
+from data.csv.genre_csv import find_one_genre_csv
+from data.csv.director_csv import find_one_director_csv
 
-MOVIES_CSV = os.path.join(os.path.dirname(__file__), "data", "movies.csv")
+DATA_DIR = os.path.dirname(os.path.dirname(__file__))
+MOVIES_CSV = os.path.join(DATA_DIR, "movies.csv")
 
 
 def _parse_bool(val: str | bool) -> bool:

@@ -1,6 +1,6 @@
 from fastapi import APIRouter, HTTPException, status
-from models import GenreBase, Genre, GenreUpdate
-from operations_genre_csv import (
+from models.genre import GenreBase, Genre, GenreUpdate
+from data.csv.genre_csv import (
     create_genre_csv,
     show_all_genres_csv,
     find_one_genre_csv,

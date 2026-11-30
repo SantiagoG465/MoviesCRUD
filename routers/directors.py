@@ -1,6 +1,6 @@
 from fastapi import APIRouter, HTTPException, status
-from models import DirectorBase, Director, DirectorUpdate
-from operations_director_csv import (
+from models.director import DirectorBase, Director, DirectorUpdate
+from data.csv.director_csv import (
     create_director_csv,
     show_all_directors_csv,
     show_active_directors_csv,

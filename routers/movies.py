@@ -1,6 +1,6 @@
 from fastapi import APIRouter, HTTPException, status
-from models import MovieBase, Movie, MovieUpdate
-from operations_movie_csv import (
+from models.movie import MovieBase, Movie, MovieUpdate
+from data.csv.movie_csv import (
     create_movie_csv,
     show_all_movies_csv,
     find_one_movie_csv,
