@@ -1,4 +1,4 @@
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, HTTPException, status
 from models import GenreBase, Genre, GenreUpdate
 from operations_genre_csv import (
     create_genre_csv,
@@ -11,7 +11,7 @@ from operations_genre_csv import (
 router = APIRouter(prefix="/genres", tags=["Genres"])
 
 
-@router.post("", response_model=Genre)
+@router.post("", response_model=Genre, status_code=status.HTTP_201_CREATED)
 async def create_genre(genre: GenreBase):
     try:
         return create_genre_csv(genre)

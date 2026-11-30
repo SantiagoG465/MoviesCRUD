@@ -1,4 +1,4 @@
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, HTTPException, status
 from models import DirectorBase, Director, DirectorUpdate
 from operations_director_csv import (
     create_director_csv,
@@ -14,7 +14,7 @@ from operations_director_csv import (
 router = APIRouter(prefix="/directors", tags=["Directors"])
 
 
-@router.post("", response_model=Director)
+@router.post("", response_model=Director, status_code=status.HTTP_201_CREATED)
 async def create_director(director: DirectorBase):
     try:
         return create_director_csv(director)

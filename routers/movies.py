@@ -1,4 +1,4 @@
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, HTTPException, status
 from models import MovieBase, Movie, MovieUpdate
 from operations_movie_csv import (
     create_movie_csv,
@@ -12,7 +12,7 @@ from operations_movie_csv import (
 router = APIRouter(prefix="/movies", tags=["Movies"])
 
 
-@router.post("", response_model=Movie)
+@router.post("", response_model=Movie, status_code=status.HTTP_201_CREATED)
 async def create_movie(movie: MovieBase):
     try:
         return create_movie_csv(movie)

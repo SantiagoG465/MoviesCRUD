@@ -11,7 +11,7 @@ class Genre(GenreBase):
 
 
 class GenreUpdate(BaseModel):
-    name: Optional[str] = None
+    name: Optional[str] = Field(default=None, min_length=3, max_length=50)
 
 
 class DirectorBase(BaseModel):
@@ -25,8 +25,8 @@ class Director(DirectorBase):
 
 
 class DirectorUpdate(BaseModel):
-    name: Optional[str] = None
-    nationality: Optional[str] = None
+    name: Optional[str] = Field(default=None, min_length=3, max_length=100)
+    nationality: Optional[str] = Field(default=None, min_length=2, max_length=60)
     is_active: Optional[bool] = None
 
 
@@ -43,8 +43,8 @@ class Movie(MovieBase):
 
 
 class MovieUpdate(BaseModel):
-    title: Optional[str] = None
+    title: Optional[str] = Field(default=None, min_length=1, max_length=100)
     director_id: Optional[int] = None
-    year: Optional[int] = None
+    year: Optional[int] = Field(default=None, gt=1888, le=2026)
     watched: Optional[bool] = None
     genre_id: Optional[int] = None
