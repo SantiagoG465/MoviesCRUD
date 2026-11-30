@@ -1,18 +1,18 @@
 from typing import Optional
-from pydantic import BaseModel, Field
+from sqlmodel import Field, SQLModel
 
 
-class DirectorBase(BaseModel):
+class DirectorBase(SQLModel):
     name: str = Field(min_length=3, max_length=100)
     nationality: str = Field(min_length=2, max_length=60)
     is_active: bool = True
 
 
-class Director(DirectorBase):
-    id: Optional[int] = None
+class Director(DirectorBase, table=True):
+    id: Optional[int] = Field(default=None, primary_key=True)
 
 
-class DirectorUpdate(BaseModel):
+class DirectorUpdate(SQLModel):
     name: Optional[str] = Field(default=None, min_length=3, max_length=100)
     nationality: Optional[str] = Field(default=None, min_length=2, max_length=60)
     is_active: Optional[bool] = None

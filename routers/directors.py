@@ -1,14 +1,14 @@
 from fastapi import APIRouter, HTTPException, status
 from models.director import DirectorBase, Director, DirectorUpdate
-from data.csv.director_csv import (
-    create_director_csv,
-    show_all_directors_csv,
-    show_active_directors_csv,
-    show_inactive_directors_csv,
-    find_one_director_csv,
-    find_director_by_name_csv,
-    update_one_director_csv,
-    deactivate_director_csv,
+from data.db.operations.director_db import (
+    create_director_db,
+    show_all_directors_db,
+    show_active_directors_db,
+    show_inactive_directors_db,
+    find_one_director_db,
+    find_director_by_name_db,
+    update_one_director_db,
+    deactivate_director_db,
 )
 
 router = APIRouter(prefix="/directors", tags=["Directors"])
@@ -17,29 +17,29 @@ router = APIRouter(prefix="/directors", tags=["Directors"])
 @router.post("", response_model=Director, status_code=status.HTTP_201_CREATED)
 async def create_director(director: DirectorBase):
     try:
-        return create_director_csv(director)
+        return create_director_db(director)
     except ValueError as e:
         raise HTTPException(status_code=400, detail=str(e))
 
 
 @router.get("", response_model=list[Director])
 async def show_directors():
-    return show_all_directors_csv()
+    return show_all_directors_db()
 
 
 @router.get("/active", response_model=list[Director])
 async def show_active_directors():
-    return show_active_directors_csv()
+    return show_active_directors_db()
 
 
 @router.get("/inactive", response_model=list[Director])
 async def show_inactive_directors():
-    return show_inactive_directors_csv()
+    return show_inactive_directors_db()
 
 
 @router.get("/search", response_model=Director)
 async def search_director_by_name(name: str):
-    director = find_director_by_name_csv(name)
+    director = find_director_by_name_db(name)
     if not director:
         raise HTTPException(status_code=404, detail=f"Director with name '{name}' not found")
     return director
@@ -47,7 +47,7 @@ async def search_director_by_name(name: str):
 
 @router.get("/{id}", response_model=Director)
 async def show_one_director(id: int):
-    director = find_one_director_csv(id)
+    director = find_one_director_db(id)
     if not director:
         raise HTTPException(status_code=404, detail=f"Director {id} not found")
     return director
@@ -56,7 +56,7 @@ async def show_one_director(id: int):
 @router.patch("/{id}", response_model=Director)
 async def update_director(id: int, director: DirectorUpdate):
     try:
-        updated = update_one_director_csv(id, director)
+        updated = update_one_director_db(id, director)
         if not updated:
             raise HTTPException(status_code=404, detail=f"Director {id} not found")
         return updated
@@ -66,7 +66,7 @@ async def update_director(id: int, director: DirectorUpdate):
 
 @router.delete("/{id}", response_model=Director)
 async def deactivate_director(id: int):
-    deactivated = deactivate_director_csv(id)
+    deactivated = deactivate_director_db(id)
     if not deactivated:
         raise HTTPException(status_code=404, detail=f"Director {id} not found")
     return deactivated

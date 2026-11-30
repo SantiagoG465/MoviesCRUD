@@ -1,14 +1,14 @@
 from typing import Optional
-from pydantic import BaseModel, Field
+from sqlmodel import Field, SQLModel
 
 
-class GenreBase(BaseModel):
+class GenreBase(SQLModel):
     name: str = Field(min_length=3, max_length=50)
 
 
-class Genre(GenreBase):
-    id: Optional[int] = None
+class Genre(GenreBase, table=True):
+    id: Optional[int] = Field(default=None, primary_key=True)
 
 
-class GenreUpdate(BaseModel):
+class GenreUpdate(SQLModel):
     name: Optional[str] = Field(default=None, min_length=3, max_length=50)
