@@ -1,0 +1,156 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="section">
+    <div class="container">
+        <div class="level">
+            <div class="level-left">
+                <div>
+                    <h1 class="title">
+                        <span class="icon has-text-warning mr-2"><i class="fas fa-clapperboard"></i></span>
+                        Cartelera de Películas ({{ movies|length }})
+                    </h1>
+                    <p class="subtitle is-6">Explora, filtra por género o estado, y sube el póster de cada película.</p>
+                </div>
+            </div>
+            <div class="level-right">
+                <a href="/web/movies/new" class="button is-warning">
+                    <span class="icon"><i class="fas fa-plus"></i></span>
+                    <span>Nueva Película</span>
+                </a>
+            </div>
+        </div>
+
+        <div class="box mb-5">
+            <form method="get" action="/web/movies">
+                <div class="columns is-vcentered">
+                    <div class="column is-4">
+                        <div class="field">
+                            <label class="label is-small">Buscar título</label>
+                            <div class="control has-icons-left">
+                                <input class="input" type="text" name="q" placeholder="Ej. Inception, Dune..." value="{{ q or '' }}">
+                                <span class="icon is-small is-left"><i class="fas fa-search"></i></span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="column is-3">
+                        <div class="field">
+                            <label class="label is-small">Género</label>
+                            <div class="control">
+                                <div class="select is-fullwidth">
+                                    <select name="genre_id">
+                                        <option value="">Todos los géneros</option>
+                                        {% for genre in genres %}
+                                        <option value="{{ genre.id }}" {% if selected_genre_id == genre.id %}selected{% endif %}>
+                                            {{ genre.name }}
+                                        </option>
+                                        {% endfor %}
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="column is-3">
+                        <div class="field">
+                            <label class="label is-small">Estado</label>
+                            <div class="control">
+                                <div class="select is-fullwidth">
+                                    <select name="watched">
+                                        <option value="all" {% if selected_watched == 'all' %}selected{% endif %}>Todas</option>
+                                        <option value="true" {% if selected_watched == 'true' %}selected{% endif %}>Vistas</option>
+                                        <option value="false" {% if selected_watched == 'false' %}selected{% endif %}>Pendientes</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="column is-2">
+                        <label class="label is-small">&nbsp;</label>
+                        <div class="buttons">
+                            <button type="submit" class="button is-warning is-fullwidth">
+                                <span class="icon"><i class="fas fa-filter"></i></span>
+                                <span>Filtrar</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </form>
+        </div>
+
+        {% if movies %}
+        <div class="columns is-multiline">
+            {% for movie in movies %}
+            <div class="column is-3">
+                <div class="card movie-card">
+                    <a href="/web/movies/{{ movie.id }}" class="poster-wrapper">
+                        {% if movie.image_url %}
+                        <img src="{{ movie.image_url }}" alt="{{ movie.title }}" class="poster-img">
+                        {% else %}
+                        <div class="poster-placeholder">
+                            <span class="icon is-large">
+                                <i class="fas fa-film fa-3x"></i>
+                            </span>
+                            <span class="is-size-7 has-text-grey-light">{{ movie.title }}</span>
+                        </div>
+                        {% endif %}
+
+                        <span class="rating-badge">{{ movie.age_rating.value }}</span>
+                        {% if movie.watched %}
+                        <span class="watched-badge has-background-success has-text-white">
+                            <i class="fas fa-check mr-1"></i>Vista
+                        </span>
+                        {% else %}
+                        <span class="watched-badge has-background-grey-dark has-text-light">
+                            <i class="fas fa-clock mr-1"></i>Pendiente
+                        </span>
+                        {% endif %}
+                    </a>
+
+                    <div class="card-content">
+                        <p class="title is-5 mb-2">
+                            <a href="/web/movies/{{ movie.id }}" class="has-text-light">{{ movie.title }}</a>
+                        </p>
+                        <p class="is-size-7 has-text-grey-light mb-2">
+                            <span class="icon is-small has-text-warning mr-1"><i class="fas fa-calendar"></i></span>
+                            {{ movie.year }}
+                            &nbsp;·&nbsp;
+                            <span class="icon is-small has-text-info mr-1"><i class="fas fa-user-tie"></i></span>
+                            {{ director_names.get(movie.director_id, 'Desconocido') }}
+                        </p>
+                        <span class="tag is-warning is-dark">
+                            <span class="icon is-small mr-1"><i class="fas fa-tag"></i></span>
+                            {{ genre_names.get(movie.genre_id, 'Sin género') }}
+                        </span>
+                    </div>
+
+                    <footer class="card-footer">
+                        <a href="/web/movies/{{ movie.id }}" class="card-footer-item has-text-warning">
+                            <span class="icon is-small mr-1"><i class="fas fa-eye"></i></span>
+                            Detalle
+                        </a>
+                        <form method="post" action="/web/movies/{{ movie.id }}/toggle-watched" class="card-footer-item p-0">
+                            <button type="submit" class="button is-ghost has-text-info is-fullwidth" title="Cambiar estado vista">
+                                <span class="icon is-small"><i class="fas {% if movie.watched %}fa-rotate-left{% else %}fa-check{% endif %}"></i></span>
+                            </button>
+                        </form>
+                        <form method="post" action="/web/movies/{{ movie.id }}/delete" class="card-footer-item p-0">
+                            <button type="submit" class="button is-ghost has-text-danger is-fullwidth" title="Eliminar película">
+                                <span class="icon is-small"><i class="fas fa-trash"></i></span>
+                            </button>
+                        </form>
+                    </footer>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="notification is-dark">
+            No se encontraron películas con los filtros seleccionados.
+        </div>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}
