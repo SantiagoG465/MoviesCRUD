@@ -46,7 +46,8 @@ MoviesCRUD/
 └── templates/
     ├── base.html               # Layout base (Bulma + Font Awesome)
     ├── index.html              # Página de inicio con contadores
-    ├── partial/                # Navbar y footer
+    ├── dashboard.html          # Dashboard con gráficas (Chart.js) y hallazgos
+    ├── partial/                # Navbar con buscador y footer
     ├── genres/                 # Listado y formulario de géneros
     ├── directors/              # Listado con filtros y formulario con foto
     └── movies/                 # Cartelera, detalle con póster y formulario
@@ -115,6 +116,34 @@ flowchart TD
     K --> L(["Redirigir a /web/movies (HTTP 303)"])
 ```
 
+### Diagrama de Despliegue
+
+```mermaid
+flowchart LR
+    subgraph Cliente["Dispositivo del Usuario"]
+        Browser["Navegador Web (HTML / Bulma / Chart.js)"]
+        API["Cliente REST / Swagger UI"]
+    end
+
+    subgraph Vercel["Vercel Serverless (Cloud)"]
+        App["FastAPI + SQLModel + Jinja2 (main.py)"]
+    end
+
+    subgraph Neon["Neon Cloud"]
+        DB[("PostgreSQL Remoto")]
+    end
+
+    subgraph Supabase["Supabase Cloud"]
+        Storage[("Supabase Storage (Pósters y Fotos)")]
+    end
+
+    Browser -- "HTTPS (HTML / Forms)" --> App
+    API -- "HTTPS (JSON REST)" --> App
+    App -- "PostgreSQL + SSL (psycopg)" --> DB
+    App -- "HTTPS API (Upload)" --> Storage
+    Browser -. "HTTPS (URL pública de imágenes)" .-> Storage
+```
+
 ---
 
 ## 4. Reglas de Negocio
@@ -131,6 +160,7 @@ flowchart TD
 | Sección | Ruta | Descripción |
 | :--- | :--- | :--- |
 | **Inicio** | `GET /` | Hero principal y contadores en vivo |
+| **Dashboard / Reportes** | `GET /web/dashboard` | Gráficas interactivas (Chart.js) y tabla de hallazgos |
 | **Películas** | `GET /web/movies` | Cartelera con filtros por género, estado y título |
 | **Nueva Película** | `GET / POST /web/movies/new` | Formulario con `AgeRating` y subida de póster |
 | **Detalle de Película** | `GET /web/movies/{id}` | Ficha técnica, cambio de estado y actualización de póster |
