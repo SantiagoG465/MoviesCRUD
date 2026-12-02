@@ -26,6 +26,8 @@ def _build_database_url() -> str:
             f"?sslmode={sslmode}&channel_binding={channel_binding}"
         )
 
+    if os.getenv("VERCEL"):
+        return "sqlite:////tmp/movies.db"
     return "sqlite:///movies.db"
 
 

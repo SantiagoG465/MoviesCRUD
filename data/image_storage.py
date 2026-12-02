@@ -8,7 +8,8 @@ from fastapi import HTTPException, UploadFile
 load_dotenv()
 
 STORAGE_BACKEND = os.getenv("STORAGE_BACKEND", "local")
-IMAGES_DIR = Path(os.getenv("IMAGES_DIR", "images"))
+_DEFAULT_IMAGES_DIR = "/tmp/images" if os.getenv("VERCEL") else "images"
+IMAGES_DIR = Path(os.getenv("IMAGES_DIR", _DEFAULT_IMAGES_DIR))
 IMAGES_URL = "/images"
 
 ALLOWED_TYPES = {
