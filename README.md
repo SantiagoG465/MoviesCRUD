@@ -96,6 +96,25 @@ classDiagram
     Movie --> AgeRating
 ```
 
+### Diagrama de Actividades (Registro de Película)
+
+```mermaid
+flowchart TD
+    A(["Inicio: Usuario abre /web/movies/new"]) --> B["Llena formulario HTML (título, año, género, director, AgeRating, póster)"]
+    B --> C{"¿Datos válidos en Pydantic?"}
+    C -- No --> D["Mostrar error en formulario (HTTP 400)"]
+    C -- Sí --> E{"¿Género existe y Director está activo?"}
+    E -- No --> D
+    E -- Sí --> F{"¿Adjuntó archivo de póster?"}
+    F -- Sí --> G{"¿Formato de imagen permitido?"}
+    G -- No --> H["Rechazar archivo (HTTP 415)"]
+    G -- Sí --> I["Subir imagen a Supabase Storage / local y obtener image_url"]
+    F -- No --> J["Asignar image_url = None"]
+    I --> K["Guardar Movie en PostgreSQL (Neon)"]
+    J --> K
+    K --> L(["Redirigir a /web/movies (HTTP 303)"])
+```
+
 ---
 
 ## 4. Reglas de Negocio
