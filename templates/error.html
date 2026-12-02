@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="section">
+    <div class="container has-text-centered" style="max-width: 600px;">
+        <div class="box py-6">
+            <span class="icon is-large has-text-warning mb-3">
+                <i class="fas fa-film fa-3x"></i>
+            </span>
+            <h1 class="title is-1 has-text-warning">{{ status_code }}</h1>
+            <p class="subtitle is-4">{{ detail }}</p>
+            <p class="has-text-grey-light mb-5">
+                El recurso que buscas no está disponible o no pudo ser procesado.
+            </p>
+            <div class="buttons is-centered">
+                <a href="/" class="button is-warning">
+                    <span class="icon"><i class="fas fa-home"></i></span>
+                    <span>Ir al Inicio</span>
+                </a>
+                <a href="/web/movies" class="button is-dark">
+                    <span class="icon"><i class="fas fa-clapperboard"></i></span>
+                    <span>Ver Películas</span>
+                </a>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
