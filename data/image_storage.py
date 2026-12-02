@@ -22,6 +22,8 @@ ALLOWED_TYPES = {
 }
 
 ALLOWED_FOLDERS = {"movies", "directors"}
+MAX_IMAGE_SIZE_MB = 5
+MAX_IMAGE_SIZE_BYTES = MAX_IMAGE_SIZE_MB * 1024 * 1024
 
 IMAGES_DIR.mkdir(parents=True, exist_ok=True)
 
@@ -42,9 +44,14 @@ def save_image(file: Optional[UploadFile], folder: str) -> Optional[str]:
     if not extension:
         raise HTTPException(status_code=415, detail="Unsupported image format")
 
-    content = file.file.read()
+    content = file.file.read(MAX_IMAGE_SIZE_BYTES + 1)
     if not content:
         return None
+    if len(content) > MAX_IMAGE_SIZE_BYTES:
+        raise HTTPException(
+            status_code=413,
+            detail=f"Image exceeds the maximum allowed size of {MAX_IMAGE_SIZE_MB} MB",
+        )
 
     file_name = f"{folder}_{uuid.uuid4().hex}.{extension}"
 
