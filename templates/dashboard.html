@@ -1,0 +1,213 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="section">
+    <div class="container">
+        <div class="level">
+            <div class="level-left">
+                <div>
+                    <h1 class="title">
+                        <span class="icon has-text-warning mr-2"><i class="fas fa-chart-pie"></i></span>
+                        Dashboard y Reportes
+                    </h1>
+                    <p class="subtitle is-6">Estadísticas e indicadores generados en tiempo real desde la base de datos.</p>
+                </div>
+            </div>
+            <div class="level-right">
+                <a href="/web/movies" class="button is-warning is-outlined">
+                    <span class="icon"><i class="fas fa-clapperboard"></i></span>
+                    <span>Ir a Cartelera</span>
+                </a>
+            </div>
+        </div>
+
+        <div class="columns is-multiline mb-5">
+            <div class="column is-3">
+                <div class="box has-text-centered movie-card">
+                    <p class="heading has-text-grey-light">Total Películas</p>
+                    <p class="title is-2 has-text-warning">{{ total_movies }}</p>
+                    <p class="is-size-7 has-text-grey-light">{{ posters_count }} con póster cargado</p>
+                </div>
+            </div>
+            <div class="column is-3">
+                <div class="box has-text-centered movie-card">
+                    <p class="heading has-text-grey-light">Progreso Vistas</p>
+                    <p class="title is-2 has-text-success">{{ watched_pct }}%</p>
+                    <p class="is-size-7 has-text-grey-light">{{ watched_count }} vistas · {{ pending_count }} pendientes</p>
+                </div>
+            </div>
+            <div class="column is-3">
+                <div class="box has-text-centered movie-card">
+                    <p class="heading has-text-grey-light">Directores Activos</p>
+                    <p class="title is-2 has-text-info">{{ active_directors }}</p>
+                    <p class="is-size-7 has-text-grey-light">{{ inactive_directors }} inactivos (histórico)</p>
+                </div>
+            </div>
+            <div class="column is-3">
+                <div class="box has-text-centered movie-card">
+                    <p class="heading has-text-grey-light">Géneros Registrados</p>
+                    <p class="title is-2 has-text-link">{{ total_genres }}</p>
+                    <p class="is-size-7 has-text-grey-light">{{ genres_with_movies }} con películas asociadas</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="columns is-multiline">
+            <div class="column is-6">
+                <div class="box">
+                    <h2 class="title is-5 mb-4">
+                        <span class="icon has-text-warning mr-1"><i class="fas fa-chart-bar"></i></span>
+                        Películas por Género
+                    </h2>
+                    <canvas id="genresChart" height="220"></canvas>
+                </div>
+            </div>
+
+            <div class="column is-6">
+                <div class="box">
+                    <h2 class="title is-5 mb-4">
+                        <span class="icon has-text-info mr-1"><i class="fas fa-shield-alt"></i></span>
+                        Distribución por Clasificación (Age Rating)
+                    </h2>
+                    <canvas id="ratingChart" height="220"></canvas>
+                </div>
+            </div>
+
+            <div class="column is-6">
+                <div class="box">
+                    <h2 class="title is-5 mb-4">
+                        <span class="icon has-text-success mr-1"><i class="fas fa-check-circle"></i></span>
+                        Películas Vistas vs. Pendientes
+                    </h2>
+                    <canvas id="watchedChart" height="220"></canvas>
+                </div>
+            </div>
+
+            <div class="column is-6">
+                <div class="box">
+                    <h2 class="title is-5 mb-4">
+                        <span class="icon has-text-link mr-1"><i class="fas fa-user-tie"></i></span>
+                        Top Directores con más Películas
+                    </h2>
+                    <canvas id="directorsChart" height="220"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <div class="box mt-4">
+            <h2 class="title is-5 mb-4">
+                <span class="icon has-text-warning mr-1"><i class="fas fa-lightbulb"></i></span>
+                Hallazgos Clave del Catálogo
+            </h2>
+            <div class="table-container">
+                <table class="table is-fullwidth is-striped is-hoverable">
+                    <thead>
+                        <tr>
+                            <th>Indicador</th>
+                            <th>Resultado</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>Género predominante</strong></td>
+                            <td>{{ top_genre }}</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Director con mayor filmografía registrada</strong></td>
+                            <td>{{ top_director }}</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Película más antigua</strong></td>
+                            <td>{{ oldest_movie }}</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Película más reciente</strong></td>
+                            <td>{{ newest_movie }}</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</section>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+<script>
+    Chart.defaults.color = "#d6dbe8";
+    Chart.defaults.borderColor = "rgba(255, 255, 255, 0.08)";
+
+    const genreLabels = {{ genre_labels | tojson }};
+    const genreCounts = {{ genre_counts | tojson }};
+    const ratingLabels = {{ rating_labels | tojson }};
+    const ratingCounts = {{ rating_counts | tojson }};
+    const directorLabels = {{ director_labels | tojson }};
+    const directorCounts = {{ director_counts | tojson }};
+    const watchedCount = {{ watched_count }};
+    const pendingCount = {{ pending_count }};
+
+    new Chart(document.getElementById("genresChart"), {
+        type: "bar",
+        data: {
+            labels: genreLabels,
+            datasets: [{
+                label: "Películas",
+                data: genreCounts,
+                backgroundColor: "rgba(245, 197, 24, 0.78)",
+                borderColor: "#f5c518",
+                borderWidth: 1,
+                borderRadius: 6
+            }]
+        },
+        options: {
+            responsive: true,
+            plugins: { legend: { display: false } },
+            scales: { y: { beginAtZero: true, ticks: { stepSize: 1 } } }
+        }
+    });
+
+    new Chart(document.getElementById("ratingChart"), {
+        type: "doughnut",
+        data: {
+            labels: ratingLabels,
+            datasets: [{
+                data: ratingCounts,
+                backgroundColor: ["#48c78e", "#3e8ed0", "#f5c518", "#f14668", "#9b59b6"]
+            }]
+        },
+        options: { responsive: true }
+    });
+
+    new Chart(document.getElementById("watchedChart"), {
+        type: "pie",
+        data: {
+            labels: ["Vistas", "Pendientes"],
+            datasets: [{
+                data: [watchedCount, pendingCount],
+                backgroundColor: ["#48c78e", "#5b647a"]
+            }]
+        },
+        options: { responsive: true }
+    });
+
+    new Chart(document.getElementById("directorsChart"), {
+        type: "bar",
+        data: {
+            labels: directorLabels,
+            datasets: [{
+                label: "Películas",
+                data: directorCounts,
+                backgroundColor: "rgba(62, 142, 208, 0.8)",
+                borderColor: "#3e8ed0",
+                borderWidth: 1,
+                borderRadius: 6
+            }]
+        },
+        options: {
+            indexAxis: "y",
+            responsive: true,
+            plugins: { legend: { display: false } },
+            scales: { x: { beginAtZero: true, ticks: { stepSize: 1 } } }
+        }
+    });
+</script>
+{% endblock %}

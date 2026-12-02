@@ -34,11 +34,30 @@
                     <span class="icon"><i class="fas fa-tags"></i></span>
                     <span>Géneros</span>
                 </a>
+                <a class="navbar-item" href="/web/dashboard">
+                    <span class="icon has-text-warning"><i class="fas fa-chart-pie"></i></span>
+                    <span>Reportes</span>
+                </a>
             </div>
 
             <div class="navbar-end">
                 <div class="navbar-item">
-                    <a class="button is-warning is-small is-rounded" href="/docs">
+                    <form method="get" action="/web/movies">
+                        <div class="field has-addons">
+                            <div class="control has-icons-left">
+                                <input class="input is-small is-rounded" type="text" name="q" placeholder="Buscar película...">
+                                <span class="icon is-small is-left"><i class="fas fa-search"></i></span>
+                            </div>
+                            <div class="control">
+                                <button type="submit" class="button is-small is-warning is-rounded" title="Buscar">
+                                    <span class="icon is-small"><i class="fas fa-arrow-right"></i></span>
+                                </button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+                <div class="navbar-item">
+                    <a class="button is-warning is-outlined is-small is-rounded" href="/docs">
                         <span class="icon"><i class="fas fa-book"></i></span>
                         <span>API Docs</span>
                     </a>

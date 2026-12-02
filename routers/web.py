@@ -309,3 +309,76 @@ async def update_movie_poster(movie_id: int, image: UploadFile = File(...)):
 async def delete_movie_from_form(movie_id: int):
     delete_one_movie_db(movie_id)
     return RedirectResponse(url="/web/movies", status_code=303)
+
+
+@router.get("/web/dashboard", response_class=HTMLResponse)
+async def dashboard_page(request: Request):
+    movies = show_all_movies_db()
+    genres = show_all_genres_db()
+    directors = show_all_directors_db()
+
+    total_movies = len(movies)
+    watched_count = sum(1 for m in movies if m.watched)
+    pending_count = total_movies - watched_count
+    watched_pct = round((watched_count / total_movies) * 100) if total_movies else 0
+    posters_count = sum(1 for m in movies if m.image_url)
+
+    active_directors = sum(1 for d in directors if d.is_active)
+    inactive_directors = len(directors) - active_directors
+
+    genre_counts_map = {g.name: 0 for g in genres}
+    genre_id_to_name = {g.id: g.name for g in genres}
+    for m in movies:
+        g_name = genre_id_to_name.get(m.genre_id)
+        if g_name is not None:
+            genre_counts_map[g_name] += 1
+
+    genres_with_movies = sum(1 for count in genre_counts_map.values() if count > 0)
+
+    rating_counts_map = {r.value: 0 for r in AgeRating}
+    for m in movies:
+        r_val = m.age_rating.value if isinstance(m.age_rating, AgeRating) else str(m.age_rating)
+        rating_counts_map[r_val] = rating_counts_map.get(r_val, 0) + 1
+
+    director_id_to_name = {d.id: d.name for d in directors}
+    director_counts_map: dict[str, int] = {}
+    for m in movies:
+        d_name = director_id_to_name.get(m.director_id, "Desconocido")
+        director_counts_map[d_name] = director_counts_map.get(d_name, 0) + 1
+    top_directors = sorted(director_counts_map.items(), key=lambda item: item[1], reverse=True)[:6]
+
+    top_genre_item = max(genre_counts_map.items(), key=lambda item: item[1], default=None)
+    top_genre = f"{top_genre_item[0]} ({top_genre_item[1]} películas)" if top_genre_item and top_genre_item[1] > 0 else "Sin datos"
+    top_director = f"{top_directors[0][0]} ({top_directors[0][1]} películas)" if top_directors else "Sin datos"
+
+    oldest = min(movies, key=lambda m: m.year, default=None)
+    newest = max(movies, key=lambda m: m.year, default=None)
+    oldest_movie = f"{oldest.title} ({oldest.year})" if oldest else "Sin datos"
+    newest_movie = f"{newest.title} ({newest.year})" if newest else "Sin datos"
+
+    return templates.TemplateResponse(
+        request,
+        "dashboard.html",
+        {
+            "title": "Dashboard y Reportes",
+            "total_movies": total_movies,
+            "watched_count": watched_count,
+            "pending_count": pending_count,
+            "watched_pct": watched_pct,
+            "posters_count": posters_count,
+            "active_directors": active_directors,
+            "inactive_directors": inactive_directors,
+            "total_genres": len(genres),
+            "genres_with_movies": genres_with_movies,
+            "genre_labels": list(genre_counts_map.keys()),
+            "genre_counts": list(genre_counts_map.values()),
+            "rating_labels": list(rating_counts_map.keys()),
+            "rating_counts": list(rating_counts_map.values()),
+            "director_labels": [item[0] for item in top_directors],
+            "director_counts": [item[1] for item in top_directors],
+            "top_genre": top_genre,
+            "top_director": top_director,
+            "oldest_movie": oldest_movie,
+            "newest_movie": newest_movie,
+        },
+    )
