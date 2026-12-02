@@ -32,7 +32,18 @@ def _build_database_url() -> str:
 
 
 DATABASE_URL = _build_database_url()
-engine = create_engine(DATABASE_URL)
+
+if DATABASE_URL.startswith("sqlite"):
+    engine = create_engine(
+        DATABASE_URL,
+        connect_args={"check_same_thread": False},
+    )
+else:
+    engine = create_engine(
+        DATABASE_URL,
+        pool_pre_ping=True,
+        pool_recycle=300,
+    )
 
 
 def create_db_tables() -> None:
