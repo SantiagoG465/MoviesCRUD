@@ -72,7 +72,14 @@ def save_image(file: Optional[UploadFile], folder: str) -> Optional[str]:
         bucket = os.getenv("SUPABASE_BUCKET", "movies-media")
         path = f"{folder}/{file_name}"
         client = _supabase()
-        client.storage.from_(bucket).upload(path, content, {"content_type": file.content_type})
+        try:
+            client.storage.from_(bucket).upload(path, content, {"content_type": file.content_type})
+        except Exception:
+            try:
+                client.storage.create_bucket(bucket, options={"public": True})
+                client.storage.from_(bucket).upload(path, content, {"content_type": file.content_type})
+            except Exception as upload_err:
+                raise HTTPException(status_code=502, detail=f"Error subiendo imagen a Supabase: {upload_err}")
         return client.storage.from_(bucket).get_public_url(path)
 
     folder_path = IMAGES_DIR / folder
