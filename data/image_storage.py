@@ -7,7 +7,17 @@ from fastapi import HTTPException, UploadFile
 
 load_dotenv()
 
-STORAGE_BACKEND = os.getenv("STORAGE_BACKEND", "local")
+
+def _get_supabase_credentials() -> tuple[Optional[str], Optional[str]]:
+    url = os.getenv("SUPABASE_URL") or os.getenv("NEXT_PUBLIC_SUPABASE_URL")
+    key = os.getenv("SUPABASE_SERVICE_KEY") or os.getenv("SUPABASE_SERVICE_ROLE_KEY")
+    return url, key
+
+
+_sb_url, _sb_key = _get_supabase_credentials()
+_DEFAULT_BACKEND = "supabase" if (_sb_url and _sb_key) else "local"
+STORAGE_BACKEND = os.getenv("STORAGE_BACKEND", _DEFAULT_BACKEND)
+
 _DEFAULT_IMAGES_DIR = "/tmp/images" if os.getenv("VERCEL") else "images"
 IMAGES_DIR = Path(os.getenv("IMAGES_DIR", _DEFAULT_IMAGES_DIR))
 IMAGES_URL = "/images"
@@ -31,7 +41,10 @@ IMAGES_DIR.mkdir(parents=True, exist_ok=True)
 def _supabase():
     from supabase import create_client
 
-    return create_client(os.environ["SUPABASE_URL"], os.environ["SUPABASE_SERVICE_KEY"])
+    url, key = _get_supabase_credentials()
+    if not url or not key:
+        raise RuntimeError("Missing Supabase credentials (SUPABASE_URL / SUPABASE_SERVICE_ROLE_KEY)")
+    return create_client(url, key)
 
 
 def save_image(file: Optional[UploadFile], folder: str) -> Optional[str]:
@@ -56,7 +69,7 @@ def save_image(file: Optional[UploadFile], folder: str) -> Optional[str]:
     file_name = f"{folder}_{uuid.uuid4().hex}.{extension}"
 
     if STORAGE_BACKEND == "supabase":
-        bucket = os.environ["SUPABASE_BUCKET"]
+        bucket = os.getenv("SUPABASE_BUCKET", "movies-media")
         path = f"{folder}/{file_name}"
         client = _supabase()
         client.storage.from_(bucket).upload(path, content, {"content_type": file.content_type})
