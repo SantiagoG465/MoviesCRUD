@@ -1,47 +1,172 @@
-# MoviesCRUD API 🎬
+# MoviesCRUD 🎬
 
-API REST desarrollada con **FastAPI** y **Pydantic** para la gestión de géneros, directores y películas con almacenamiento en archivos CSV.
-
----
-
-## 1. Modelos de Datos (`models.py`)
-
-1. **`Genre`**: `id`, `name`
-2. **`Director`**: `id`, `name`, `nationality`, `is_active`
-3. **`Movie`**: `id`, `title`, `director_id`, `year`, `watched`, `genre_id`
+Aplicación web y API REST desarrollada con **FastAPI**, **SQLModel**, **Jinja2**, **Bulma CSS** y **Font Awesome** para gestionar géneros, directores y películas, con clasificación por edad (`AgeRating`), carga de pósters/fotos y persistencia en **PostgreSQL (Neon)** o **SQLite** local.
 
 ---
 
-## 2. Reglas de Negocio y Eliminación con Histórico
+## 1. Stack Tecnológico
 
-- **Integridad de Géneros y Directores en Películas**: No se permite crear o actualizar una película con un `genre_id` o `director_id` que no exista, ni asignar un director inactivo (`is_active = False`).
-- **Protección al Eliminar Géneros**: No se permite eliminar un género (`DELETE /genres/{id}`) si existen películas asociadas a ese género.
-- **Unicidad**: No se permiten géneros ni directores con el mismo nombre.
-- **Eliminación Lógica / Histórico (`Director`)**: Al eliminar un director (`DELETE /directors/{id}`), no se borra físicamente del archivo sino que su estado cambia a `is_active = False`. Se pueden consultar directores activos (`GET /directors/active`), inactivos (`GET /directors/inactive`) o el histórico completo (`GET /directors`).
+- **Backend:** FastAPI + SQLModel (SQLAlchemy) + Pydantic
+- **Base de datos:** PostgreSQL (`psycopg`) mediante variables de entorno, con respaldo automático a SQLite local (`sqlite:///movies.db`)
+- **Almacenamiento de imágenes:** Local (`/images`) o **Supabase Storage** (`STORAGE_BACKEND=supabase`)
+- **Frontend Web:** Plantillas **Jinja2** + **Bulma CSS 1.0.4** (tema oscuro cine) + **Font Awesome 6.5.2**
+- **Datos iniciales (`seed.py`):** Carga automática de 8 géneros, 8 directores y 12 películas cuando la base de datos arranca vacía
 
 ---
 
-## 3. Mapa de Endpoints
+## 2. Estructura del Proyecto
 
-| Recurso | Método HTTP | Ruta (Endpoint) | Parámetros / Body | Descripción | Códigos de Respuesta |
-| :--- | :--- | :--- | :--- | :--- | :--- |
-| **Root** | `GET` | `/` | Ninguno | Mensaje de bienvenida de la API | `200 OK` |
-| **Genre** | `POST` | `/genres` | Body: `GenreBase` (`name`) | Crear un nuevo género | `200 OK`, `400 Bad Request` |
-| **Genre** | `GET` | `/genres` | Ninguno | Listar todos los géneros | `200 OK` |
-| **Genre** | `GET` | `/genres/{id}` | Path: `id` (int) | Obtener un género por su ID | `200 OK`, `404 Not Found` |
-| **Genre** | `PATCH` | `/genres/{id}` | Path: `id`, Body: `GenreUpdate` | Actualizar datos de un género | `200 OK`, `400 Bad Request`, `404 Not Found` |
-| **Genre** | `DELETE` | `/genres/{id}` | Path: `id` (int) | Eliminar género (valida que no tenga películas asociadas) | `200 OK`, `400 Bad Request`, `404 Not Found` |
-| **Movie** | `POST` | `/movies` | Body: `MovieBase` | Crear una película (valida que `genre_id` y `director_id` existan) | `200 OK`, `400 Bad Request` |
-| **Movie** | `GET` | `/movies` | Ninguno | Listar todas las películas | `200 OK` |
-| **Movie** | `GET` | `/movies/filter` | Query: `genre_id` (int) | **Filtrar** listado de películas por género | `200 OK`, `404 Not Found` |
-| **Movie** | `GET` | `/movies/{id}` | Path: `id` (int) | Obtener una película por su ID | `200 OK`, `404 Not Found` |
-| **Movie** | `PATCH` | `/movies/{id}` | Path: `id`, Body: `MovieUpdate` | Actualizar datos de una película | `200 OK`, `400 Bad Request`, `404 Not Found` |
-| **Movie** | `DELETE` | `/movies/{id}` | Path: `id` (int) | Eliminar una película por su ID | `200 OK`, `404 Not Found` |
-| **Director** | `POST` | `/directors` | Body: `DirectorBase` | Crear un nuevo director | `200 OK`, `400 Bad Request` |
-| **Director** | `GET` | `/directors` | Ninguno | Listar todos los directores (histórico completo) | `200 OK` |
-| **Director** | `GET` | `/directors/active` | Ninguno | Listar únicamente los directores **activos** (`is_active=True`) | `200 OK` |
-| **Director** | `GET` | `/directors/inactive` | Ninguno | Listar únicamente los directores **inactivos** (`is_active=False`) | `200 OK` |
-| **Director** | `GET` | `/directors/search` | Query: `name` (str) | **Buscar** un director por un atributo diferente al ID (`name`) | `200 OK`, `404 Not Found` |
-| **Director** | `GET` | `/directors/{id}` | Path: `id` (int) | Obtener un director por su ID | `200 OK`, `404 Not Found` |
-| **Director** | `PATCH` | `/directors/{id}` | Path: `id`, Body: `DirectorUpdate` | Actualizar datos de un director | `200 OK`, `400 Bad Request`, `404 Not Found` |
-| **Director** | `DELETE` | `/directors/{id}` | Path: `id` (int) | Desactivar un director (`is_active=False`, conserva histórico) | `200 OK`, `404 Not Found` |
+```text
+MoviesCRUD/
+├── main.py                     # Punto de entrada FastAPI, lifespan y archivos estáticos
+├── templating.py               # Configuración de Jinja2 y variables globales
+├── requirements.txt            # Dependencias del proyecto
+├── .env.example                # Plantilla de variables de entorno
+├── enums/
+│   └── age_rating.py           # Enum AgeRating (G, PG, PG-13, R, NC-17)
+├── models/
+│   ├── genre.py                # Modelos SQLModel de Género
+│   ├── director.py             # Modelos SQLModel de Director
+│   └── movie.py                # Modelos SQLModel de Película
+├── data/
+│   ├── image_storage.py        # Subida de imágenes (local / Supabase)
+│   ├── csv/                    # Operaciones CSV legadas
+│   └── db/
+│       ├── db_connection.py    # Motor de BD, create_db_tables y get_session
+│       ├── seed.py             # Catálogo inicial automático
+│       └── operations/         # Operaciones CRUD en base de datos
+├── routers/
+│   ├── genres.py               # API REST de géneros
+│   ├── directors.py            # API REST de directores
+│   ├── movies.py               # API REST de películas
+│   └── web.py                  # Vistas HTML y formularios web
+├── static/
+│   ├── css/style.css           # Estilos personalizados (tema oscuro cine)
+│   └── js/navbar.js            # Menú hamburguesa móvil de Bulma
+└── templates/
+    ├── base.html               # Layout base (Bulma + Font Awesome)
+    ├── index.html              # Página de inicio con contadores
+    ├── partial/                # Navbar y footer
+    ├── genres/                 # Listado y formulario de géneros
+    ├── directors/              # Listado con filtros y formulario con foto
+    └── movies/                 # Cartelera, detalle con póster y formulario
+```
+
+---
+
+## 3. Diagrama de Clases
+
+```mermaid
+classDiagram
+    class Genre {
+        +int id
+        +str name
+    }
+
+    class Director {
+        +int id
+        +str name
+        +str nationality
+        +bool is_active
+        +str image_url
+    }
+
+    class Movie {
+        +int id
+        +str title
+        +int director_id
+        +int year
+        +bool watched
+        +int genre_id
+        +AgeRating age_rating
+        +str image_url
+    }
+
+    class AgeRating {
+        <<enumeration>>
+        G
+        PG
+        PG-13
+        R
+        NC-17
+    }
+
+    Genre "1" --> "0..*" Movie
+    Director "1" --> "0..*" Movie
+    Movie --> AgeRating
+```
+
+---
+
+## 4. Reglas de Negocio
+
+- **Integridad referencial:** No se permite crear o actualizar una película con un `genre_id` o `director_id` inexistente, ni asignar un director inactivo (`is_active = False`).
+- **Protección al eliminar géneros:** No se permite eliminar un género si existen películas asociadas a él.
+- **Unicidad:** No se permiten géneros ni directores con el mismo nombre (sin distinguir mayúsculas/minúsculas).
+- **Eliminación lógica / histórico (`Director`):** Desactivar un director cambia `is_active = False` sin borrar el registro histórico.
+
+---
+
+## 5. Vistas Web (HTML)
+
+| Sección | Ruta | Descripción |
+| :--- | :--- | :--- |
+| **Inicio** | `GET /` | Hero principal y contadores en vivo |
+| **Películas** | `GET /web/movies` | Cartelera con filtros por género, estado y título |
+| **Nueva Película** | `GET / POST /web/movies/new` | Formulario con `AgeRating` y subida de póster |
+| **Detalle de Película** | `GET /web/movies/{id}` | Ficha técnica, cambio de estado y actualización de póster |
+| **Directores** | `GET /web/directors` | Listado con filtro (Todos / Activos / Inactivos) y búsqueda |
+| **Nuevo Director** | `GET / POST /web/directors/new` | Formulario con subida de foto |
+| **Géneros** | `GET /web/genres` | Listado y eliminación protegida |
+| **Nuevo Género** | `GET / POST /web/genres/new` | Formulario de creación |
+
+---
+
+## 6. Mapa de Endpoints API REST (`/docs`)
+
+| Recurso | Método | Ruta | Descripción | Códigos |
+| :--- | :--- | :--- | :--- | :--- |
+| **Genre** | `POST` | `/genres` | Crear género | `201`, `400` |
+| **Genre** | `GET` | `/genres` | Listar todos los géneros | `200` |
+| **Genre** | `GET` | `/genres/{id}` | Obtener género por ID | `200`, `404` |
+| **Genre** | `PATCH` | `/genres/{id}` | Actualizar género | `200`, `400`, `404` |
+| **Genre** | `DELETE` | `/genres/{id}` | Eliminar género (sin películas asociadas) | `200`, `400`, `404` |
+| **Movie** | `POST` | `/movies` | Crear película | `201`, `400` |
+| **Movie** | `GET` | `/movies` | Listar todas las películas | `200` |
+| **Movie** | `GET` | `/movies/filter` | Filtrar películas por `genre_id` | `200`, `404` |
+| **Movie** | `GET` | `/movies/{id}` | Obtener película por ID | `200`, `404` |
+| **Movie** | `PATCH` | `/movies/{id}` | Actualizar película | `200`, `400`, `404` |
+| **Movie** | `DELETE` | `/movies/{id}` | Eliminar película | `200`, `404` |
+| **Movie** | `POST` | `/movies/image` | Subir imagen de póster | `201`, `415` |
+| **Director** | `POST` | `/directors` | Crear director | `201`, `400` |
+| **Director** | `GET` | `/directors` | Histórico completo de directores | `200` |
+| **Director** | `GET` | `/directors/active` | Directores activos | `200` |
+| **Director** | `GET` | `/directors/inactive` | Directores inactivos | `200` |
+| **Director** | `GET` | `/directors/search` | Buscar director por `name` | `200`, `404` |
+| **Director** | `GET` | `/directors/{id}` | Obtener director por ID | `200`, `404` |
+| **Director** | `PATCH` | `/directors/{id}` | Actualizar director | `200`, `400`, `404` |
+| **Director** | `DELETE` | `/directors/{id}` | Desactivar director (`is_active=False`) | `200`, `404` |
+| **Director** | `POST` | `/directors/image` | Subir foto de director | `201`, `415` |
+
+---
+
+## 7. Cómo ejecutar en local
+
+```bash
+# 1. Crear y activar entorno virtual
+python -m venv .venv
+.venv\Scripts\activate  # En Windows
+
+# 2. Instalar dependencias
+pip install -r requirements.txt
+
+# 3. (Opcional) Configurar variables de entorno
+copy .env.example .env
+
+# 4. Iniciar el servidor
+uvicorn main:app --reload
+```
+
+Luego abre en tu navegador:
+- **Aplicación Web:** http://127.0.0.1:8000
+- **Documentación Swagger:** http://127.0.0.1:8000/docs
