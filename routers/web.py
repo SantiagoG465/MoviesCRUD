@@ -11,6 +11,7 @@ from data.db.operations.director_db import (
     show_active_directors_db,
     show_all_directors_db,
     show_inactive_directors_db,
+    update_one_director_db,
 )
 from data.db.operations.genre_db import (
     create_genre_db,
@@ -27,7 +28,7 @@ from data.db.operations.movie_db import (
 )
 from data.image_storage import save_image
 from enums.age_rating import AgeRating
-from models.director import DirectorBase
+from models.director import DirectorBase, DirectorUpdate
 from models.genre import GenreBase
 from models.movie import MovieBase, MovieUpdate
 from templating import templates
@@ -100,6 +101,7 @@ async def directors_list_page(
     request: Request,
     status: str = "all",
     q: Optional[str] = None,
+    error: Optional[str] = None,
 ):
     if status == "active":
         directors = show_active_directors_db()
@@ -121,6 +123,7 @@ async def directors_list_page(
             "directors": directors,
             "current_status": status,
             "q": q,
+            "error": error,
         },
     )
 
@@ -169,6 +172,17 @@ async def create_director_from_form(
 async def deactivate_director_from_form(director_id: int):
     deactivate_director_db(director_id)
     return RedirectResponse(url="/web/directors", status_code=303)
+
+
+@router.post("/web/directors/{director_id}/photo")
+async def update_director_photo(director_id: int, image: UploadFile = File(...)):
+    try:
+        image_url = save_image(image, "directors")
+        if image_url:
+            update_one_director_db(director_id, DirectorUpdate(image_url=image_url))
+        return RedirectResponse(url="/web/directors", status_code=303)
+    except HTTPException as e:
+        return RedirectResponse(url=f"/web/directors?error={quote(str(e.detail))}", status_code=303)
 
 
 @router.get("/web/movies", response_class=HTMLResponse)
