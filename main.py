@@ -13,16 +13,32 @@ from routers import genres, movies, directors, web
 from templating import BASE_DIR, templates
 
 
+_initialized = False
+
+
+def _ensure_initialized() -> None:
+    global _initialized
+    if not _initialized:
+        create_db_tables()
+        seed_database()
+        _initialized = True
+
+
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    create_db_tables()
-    seed_database()
+    _ensure_initialized()
     yield
 
 
 app = FastAPI(lifespan=lifespan, title="MoviesCRUD API")
 app.mount(IMAGES_URL, StaticFiles(directory=IMAGES_DIR), name="images")
 app.mount("/static", StaticFiles(directory=BASE_DIR / "static"), name="static")
+
+
+@app.middleware("http")
+async def init_db_middleware(request: Request, call_next):
+    _ensure_initialized()
+    return await call_next(request)
 
 
 @app.exception_handler(StarletteHTTPException)
