@@ -10,4 +10,18 @@ document.addEventListener("DOMContentLoaded", () => {
             }
         });
     });
+
+    const fileInputs = Array.from(document.querySelectorAll(".file-input"));
+    fileInputs.forEach((input) => {
+        input.addEventListener("change", () => {
+            const container = input.closest(".file");
+            if (!container) return;
+            const fileNameSpan = container.querySelector(".file-name");
+            if (!fileNameSpan) return;
+            fileNameSpan.textContent =
+                input.files && input.files.length > 0
+                    ? input.files[0].name
+                    : "Ningún archivo seleccionado";
+        });
+    });
 });
