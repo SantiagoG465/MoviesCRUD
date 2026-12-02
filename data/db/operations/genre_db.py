@@ -1,4 +1,5 @@
 from typing import Optional
+from sqlalchemy import func
 from sqlmodel import Session, select
 
 from data.db.db_connection import engine
@@ -7,11 +8,13 @@ from models.movie import Movie
 
 
 def create_genre_db(genre: GenreBase) -> Genre:
+    normalized = genre.name.strip().lower()
     with Session(engine) as session:
-        existing = session.exec(select(Genre)).all()
-        for g in existing:
-            if g.name.strip().lower() == genre.name.strip().lower():
-                raise ValueError(f"Genre '{genre.name}' already exists")
+        existing = session.exec(
+            select(Genre).where(func.lower(func.trim(Genre.name)) == normalized)
+        ).first()
+        if existing:
+            raise ValueError(f"Genre '{genre.name}' already exists")
         new_genre = Genre.model_validate(genre)
         session.add(new_genre)
         session.commit()
@@ -36,10 +39,15 @@ def update_one_genre_db(genre_id: int, genre_update: GenreUpdate) -> Optional[Ge
             return None
         update_data = genre_update.model_dump(exclude_unset=True)
         if "name" in update_data and update_data["name"] is not None:
-            existing = session.exec(select(Genre)).all()
-            for other in existing:
-                if other.id != genre_id and other.name.strip().lower() == update_data["name"].strip().lower():
-                    raise ValueError(f"Genre '{update_data['name']}' already exists")
+            normalized = update_data["name"].strip().lower()
+            duplicate = session.exec(
+                select(Genre).where(
+                    Genre.id != genre_id,
+                    func.lower(func.trim(Genre.name)) == normalized,
+                )
+            ).first()
+            if duplicate:
+                raise ValueError(f"Genre '{update_data['name']}' already exists")
             genre.name = update_data["name"]
         session.add(genre)
         session.commit()

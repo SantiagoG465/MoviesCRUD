@@ -1,4 +1,5 @@
 from typing import Optional
+from sqlalchemy import func
 from sqlmodel import Session, select
 
 from data.db.db_connection import engine
@@ -6,11 +7,13 @@ from models.director import Director, DirectorBase, DirectorUpdate
 
 
 def create_director_db(director: DirectorBase) -> Director:
+    normalized = director.name.strip().lower()
     with Session(engine) as session:
-        existing = session.exec(select(Director)).all()
-        for d in existing:
-            if d.name.strip().lower() == director.name.strip().lower():
-                raise ValueError(f"Director '{director.name}' already exists")
+        existing = session.exec(
+            select(Director).where(func.lower(func.trim(Director.name)) == normalized)
+        ).first()
+        if existing:
+            raise ValueError(f"Director '{director.name}' already exists")
         new_director = Director.model_validate(director)
         session.add(new_director)
         session.commit()
@@ -39,12 +42,11 @@ def find_one_director_db(director_id: int) -> Optional[Director]:
 
 
 def find_director_by_name_db(name: str) -> Optional[Director]:
+    pattern = f"%{name.strip()}%"
     with Session(engine) as session:
-        directors = session.exec(select(Director)).all()
-        for d in directors:
-            if name.strip().lower() in d.name.strip().lower():
-                return d
-        return None
+        return session.exec(
+            select(Director).where(Director.name.ilike(pattern))
+        ).first()
 
 
 def update_one_director_db(director_id: int, director_update: DirectorUpdate) -> Optional[Director]:
@@ -54,10 +56,15 @@ def update_one_director_db(director_id: int, director_update: DirectorUpdate) ->
             return None
         update_data = director_update.model_dump(exclude_unset=True)
         if "name" in update_data and update_data["name"] is not None:
-            existing = session.exec(select(Director)).all()
-            for other in existing:
-                if other.id != director_id and other.name.strip().lower() == update_data["name"].strip().lower():
-                    raise ValueError(f"Director '{update_data['name']}' already exists")
+            normalized = update_data["name"].strip().lower()
+            duplicate = session.exec(
+                select(Director).where(
+                    Director.id != director_id,
+                    func.lower(func.trim(Director.name)) == normalized,
+                )
+            ).first()
+            if duplicate:
+                raise ValueError(f"Director '{update_data['name']}' already exists")
         for key, value in update_data.items():
             if value is not None:
                 setattr(director, key, value)
